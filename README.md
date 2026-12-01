@@ -29,6 +29,8 @@ and `#project-<id>` for each project.
 ## Updating
 
 Edit `data/portfolio.json` and commit; GitHub Pages republishes within a minute or two.
+When `style.css` or `main.js` change, bump the `?v=` number on their links in `index.html` so browsers
+don't keep serving the old copies (GitHub Pages lets browsers cache files for up to 10 minutes).
 Keep the JSON valid: a missing comma or quote stops the pages from loading.
 
 ### Adding a project
