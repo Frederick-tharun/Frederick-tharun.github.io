@@ -334,12 +334,23 @@ a.ccard:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
 .cta p{color:var(--hero-text);margin-top:6px}
 
 /* footer */
-.foot{border-top:1px solid var(--line-soft);padding:26px 0;background:var(--bg)}
-.foot-in{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.foot-note{font-size:14px;color:var(--muted)}
-.foot-social{display:flex;gap:6px}
-.foot-social a{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:18px}
-.foot-social a:hover{background:var(--tab);color:var(--ink)}
+.foot{background:var(--bg-soft);border-top:1px solid var(--line-soft);padding:clamp(44px,6vw,64px) 0 28px}
+.foot-top{display:flex;justify-content:space-between;gap:40px 64px;flex-wrap:wrap}
+.foot-about{max-width:560px}
+.foot-brand{font-size:24px;gap:14px}
+.foot-brand .logo{width:44px;height:44px;border-radius:12px}
+.foot-brand .logo::after{width:22px;height:22px}
+.brand-dot{color:#4f6bff}
+.foot-loc{display:flex;align-items:center;gap:8px;margin-top:18px;font-size:15px;color:var(--muted)}
+.foot-bio{margin-top:12px;font-size:16.5px;line-height:1.65;color:var(--text)}
+.foot-social{display:flex;gap:12px;margin-top:24px}
+.foot-social a{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:19px;transition:color .15s,border-color .15s,transform .15s}
+.foot-social a:hover{color:var(--ink);border-color:#a5b4fc;transform:translateY(-1px)}
+.foot-nav h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.foot-nav ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:14px 72px}
+.foot-nav a{font-size:16px;color:var(--muted)}
+.foot-nav a:hover{color:var(--ink)}
+.foot-bottom{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;margin-top:44px;padding-top:24px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
 .noscript{padding:40px 20px;text-align:center}
 
 /* ---------- responsive ---------- */
@@ -374,6 +385,7 @@ a.ccard:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
   .farrow{display:none}
   .hero-facts{flex-direction:column;align-items:center;gap:8px}
   .marquee{margin-top:30px}
+  .foot-nav ul{gap:12px 48px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

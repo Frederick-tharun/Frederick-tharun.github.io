@@ -465,8 +465,10 @@
       D = d;
       document.getElementById('brand').textContent = d.profile.brand || d.profile.shortName;
       const u = document.getElementById('updated'); u.textContent = fmtDate(d.updated); u.dateTime = d.updated;
+      document.getElementById('foot-loc').innerHTML = `${icon('pin')}<span>${esc(d.profile.location)}</span>`;
+      document.getElementById('foot-bio').textContent = d.profile.footerBio || d.profile.summary;
       document.getElementById('foot-social').innerHTML = [
-        [d.profile.linkedin, 'linkedin', 'LinkedIn'], [d.profile.github, 'github', 'GitHub'], [`mailto:${d.profile.email}`, 'mail', 'Email']
+        [d.profile.github, 'github', 'GitHub'], [d.profile.linkedin, 'linkedin', 'LinkedIn'], [`mailto:${d.profile.email}`, 'mail', 'Email']
       ].map(([h, ic, l]) => `<a href="${esc(h)}" aria-label="${l}"${/^http/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${icon(ic)}</a>`).join('');
       route();
     })
