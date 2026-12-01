@@ -1,0 +1,659 @@
+{
+  "updated": "2026-12-01",
+  "profile": {
+    "name": "Frederick Tharun Theodore",
+    "shortName": "Frederick Theodore",
+    "initials": "FT",
+    "role": "Data scientist and analyst",
+    "availability": "Open to full-time roles in Germany",
+    "location": "Erlangen, Germany",
+    "relocation": "Open to relocation",
+    "summary": "I combine business analytics with the latest AI stack, from Power BI dashboards to LLMs and RAG, to solve real business problems.",
+    "email": "fredericktharun.t@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/frederick-tharun-theodore",
+    "github": "https://github.com/Frederick-tharun",
+    "cv": "assets/cv/Frederick_Theodore_CV.pdf",
+    "photo": "",
+    "brand": "Frederick.dev",
+    "headline": [
+      "Data",
+      "Scientist"
+    ],
+    "subtitle": "with hands-on AI and machine learning experience",
+    "heroFacts": [
+      {
+        "icon": "grad",
+        "text": "MSc Data Science, FAU Erlangen"
+      },
+      {
+        "icon": "briefcase",
+        "text": "Working Student at Siemens Healthineers"
+      },
+      {
+        "icon": "pin",
+        "text": "Erlangen, open to relocation"
+      }
+    ],
+    "heroTech": [
+      "Python",
+      "SQL",
+      "Power BI",
+      "PyTorch",
+      "scikit-learn",
+      "TensorFlow",
+      "RAG",
+      "LLMs",
+      "LangChain",
+      "LangGraph",
+      "ChromaDB",
+      "FastAPI",
+      "Streamlit",
+      "Docker",
+      "Databricks",
+      "Snowflake",
+      "DAX",
+      "Tableau",
+      "Excel & VBA",
+      "Power Automate",
+      "Git"
+    ]
+  },
+  "experience": [
+    {
+      "role": "Working Student, Business Management",
+      "org": "Siemens Healthineers",
+      "location": "Erlangen, Germany",
+      "start": "Apr 2025",
+      "end": "Present",
+      "highlights": [
+        "Build and maintain 10+ Excel and VBA reporting tools and Power BI KPI reports used for management decisions.",
+        "Deliver monthly data updates across 8 business lines in the FAST reporting tool, gathering requirements with 5+ stakeholders.",
+        "Analyse installed-base data for the global Short Service Key (SSK) transition, tracking upgrade and replacement opportunities for risk mitigation and revenue retention.",
+        "Prepare management presentations and Best Practices documentation covering 10+ processes for the Advanced Therapies Remote Service Network."
+      ],
+      "tags": [
+        "Power BI",
+        "Excel",
+        "VBA",
+        "KPI reporting",
+        "Stakeholder management"
+      ],
+      "summary": "KPI reporting, Excel/VBA tools and installed-base analysis for a global medtech service organisation."
+    },
+    {
+      "role": "Customer Analyst",
+      "org": "Amaze Tutors E-Learning Services",
+      "location": "Chennai, India",
+      "start": "Jan 2024",
+      "end": "Jul 2024",
+      "highlights": [
+        "Developed data-driven strategies that improved operational efficiency by 32% and increased customer intake by 50%.",
+        "Built Power BI dashboards from business requirements and turned customer data into actionable insights.",
+        "Automated customer responses and follow-ups with Power Automate workflows."
+      ],
+      "tags": [
+        "Power BI",
+        "Power Automate",
+        "Customer analytics"
+      ],
+      "summary": "Customer and operations analytics for an online tutoring business."
+    },
+    {
+      "role": "Data Scientist Intern",
+      "org": "CodSoft",
+      "location": "Chennai, India",
+      "start": "Oct 2023",
+      "end": "Dec 2023",
+      "highlights": [
+        "Benchmarked Logistic Regression, Random Forest and TensorFlow neural networks with cross-validation, F1-score, RMSE and accuracy.",
+        "Used feature-importance and error analysis to explain what drives the predictions.",
+        "Automated reporting workflows, cutting manual effort by about 20% (3–5 hours a month)."
+      ],
+      "tags": [
+        "scikit-learn",
+        "TensorFlow",
+        "Google Colab"
+      ],
+      "summary": "Model benchmarking and business-focused analysis of ML results."
+    },
+    {
+      "role": "Data Science Research Assistant, Data Analysis Lab",
+      "org": "Rajalakshmi Institute of Technology",
+      "location": "Chennai, India",
+      "start": "Apr 2022",
+      "end": "Dec 2023",
+      "highlights": [
+        "Two-year machine learning and deep learning work-study with SVMs, neural networks and CNNs.",
+        "Built Python ETL pipelines with Pandas and NumPy for reproducible experiments, and presented findings, model limitations and trade-offs."
+      ],
+      "tags": [
+        "Python",
+        "Pandas",
+        "NumPy",
+        "CNNs"
+      ],
+      "summary": "Machine learning and deep learning research work-study in the Data Analysis Lab."
+    }
+  ],
+  "projects": [
+    {
+      "id": "paperpilot",
+      "title": "PaperPilot: research assistant with cited answers",
+      "period": "Oct 2026",
+      "date": "2026-10",
+      "categories": [
+        "Generative AI"
+      ],
+      "featured": true,
+      "status": "Completed",
+      "summary": "A retrieval-augmented generation (RAG) assistant that finds papers on any topic, indexes them, and answers questions citing the exact paper and page.",
+      "metrics": [
+        {
+          "value": "47% → 68%",
+          "label": "Recall@1 after re-ranking"
+        },
+        {
+          "value": "0.58 → 0.73",
+          "label": "Mean reciprocal rank"
+        },
+        {
+          "value": "100%",
+          "label": "Out-of-scope questions refused"
+        }
+      ],
+      "tags": [
+        "Python",
+        "RAG",
+        "ChromaDB",
+        "FastAPI",
+        "Streamlit",
+        "Docker",
+        "Claude API",
+        "Ollama"
+      ],
+      "github": "https://github.com/Frederick-tharun/PaperPilot",
+      "problem": "Researchers need answers they can check. General chatbots answer confidently without showing where the answer came from.",
+      "approach": [
+        "Pulls papers from arXiv, Semantic Scholar and OpenAlex and indexes them in ChromaDB with page-aware chunking.",
+        "Two-stage retrieval: vector search first, then cross-encoder re-ranking.",
+        "Refuses to answer when the evidence isn't in the indexed papers.",
+        "Served as a FastAPI REST API and a Streamlit app, containerised with Docker. The LLM backend switches between the Claude API and a local Llama 3.1 via Ollama.",
+        "Evaluation harness for Recall@k, MRR and citation accuracy, plus an offline pytest suite."
+      ],
+      "results": [
+        "Re-ranking raised Recall@1 from 47% to 68% and MRR from 0.58 to 0.73.",
+        "Refused 100% of out-of-scope questions instead of making up an answer."
+      ],
+      "coverTitle": "Answers from research papers, with the exact paper and page cited",
+      "image": ""
+    },
+    {
+      "id": "int-review",
+      "title": "int_review(): AI interview coach with three interviewer personas",
+      "period": "Sep 2026",
+      "date": "2026-09",
+      "categories": [
+        "Generative AI"
+      ],
+      "featured": true,
+      "status": "Completed",
+      "award": "1st place, Claude Build Night Nuremberg",
+      "summary": "A voice-based interview practice platform my team of four built and demoed in one evening. It reads your CV and the job description, finds your weak spots, and puts you through interviews with three AI interviewer personas.",
+      "coverTitle": "Find your weak spots before they do",
+      "metrics": [
+        {
+          "value": "1st",
+          "label": "Community vote, Claude Build Night #2"
+        },
+        {
+          "value": "3",
+          "label": "AI interviewer personas"
+        },
+        {
+          "value": "1 evening",
+          "label": "From idea to live demo"
+        }
+      ],
+      "tags": [
+        "Claude API",
+        "ElevenLabs Conversational AI",
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Voice AI",
+        "Prompt engineering"
+      ],
+      "github": "",
+      "image": "",
+      "problem": "Interview prep usually means reading generic question lists. Real interviews feel very different depending on who is across the table, and candidates rarely find out where their answers are weak until the real interview.",
+      "approach": [
+        "The candidate uploads a CV and a job description, and the system identifies gaps and likely interview themes.",
+        "Three voice interviewer personas: a Founder who gets to know the person behind the CV, a Skeptical Engineer who pushes on weak answers, and an HR Negotiator for practising the salary conversation.",
+        "Claude evaluates the answers and flags patterns such as STAR structure, confidence, clarity and recurring weaknesses.",
+        "Built with the Claude API and ElevenLabs Conversational AI on a Next.js, React, TypeScript and Tailwind CSS front end.",
+        "My part: concept development, coding, UI/UX direction and branding, including the int_review() logo and visual identity."
+      ],
+      "results": [
+        "Won 1st place in the community vote at Claude Community Build Night #2 in Nuremberg, hosted at ZOLLHOF Tech Incubator.",
+        "Went from idea to working prototype to a 2-minute live demo in a single evening."
+      ]
+    },
+    {
+      "id": "thesis",
+      "title": "Master's thesis: predicting bifurcations in neural dynamics",
+      "period": "Mar – Oct 2026",
+      "date": "2026-10",
+      "categories": [
+        "Research",
+        "Machine learning"
+      ],
+      "featured": false,
+      "status": "Completed",
+      "summary": "Echo state networks that learn a neuron's firing from data alone, act as a digital twin that can be steered by feedback control, and reconstruct the neuron's bifurcation diagram from only three training currents.",
+      "metrics": [
+        {
+          "value": "~3.5",
+          "label": "Lyapunov times of accurate chaotic forecasting"
+        },
+        {
+          "value": "< 0.2%",
+          "label": "Error in spike and burst statistics, chaotic regime"
+        },
+        {
+          "value": "6 → 0 spikes",
+          "label": "Chaotic bursting silenced by feedback control, 5 of 5 reservoirs"
+        },
+        {
+          "value": "3 currents",
+          "label": "Enough to reconstruct the bifurcation diagram"
+        }
+      ],
+      "tags": [
+        "Python",
+        "NumPy",
+        "Echo state networks",
+        "Reservoir computing",
+        "Bayesian optimisation",
+        "scikit-optimize",
+        "Time series",
+        "Nonlinear dynamics",
+        "Control theory"
+      ],
+      "github": "",
+      "problem": "Neurons can fire periodically, in bursts or chaotically, and for a recorded cell the governing equations are rarely known. Can a model learn this firing from data alone, and be used to test interventions before they are applied to the real system?",
+      "approach": [
+        "Simulated the Hindmarsh–Rose neuron in three firing regimes (periodic spiking, periodic bursting and chaotic bursting) and confirmed each regime with spike-timing and Lyapunov diagnostics.",
+        "Trained leaky echo state networks on the trajectories, choosing hyperparameters by recursive validation and Bayesian optimisation (scikit-optimize) without ever touching the test data.",
+        "Used the trained chaotic model as a digital twin and steered it with linear, finite-time and Pyragas delayed feedback control.",
+        "Built a current-conditioned ESN that takes the applied current as an extra input, so one network learns periodic and chaotic firing together, and compared it with a baseline without the current input.",
+        "Tested it at unseen and changing currents, for transfer between regular and chaotic dynamics, and by sweeping the current to rebuild the bifurcation diagram, repeating every result across five reservoir realizations.",
+        "Combined pointwise error (NRMSE) with event-level measures such as spike counts and inter-spike intervals, because a slightly shifted spike looks like a large error even when the firing is right."
+      ],
+      "results": [
+        "Reproduced periodic spiking and periodic bursting on held-out data with every spike in place (22 of 22 and 15 of 15 spikes).",
+        "Tracked chaotic bursting for about 3.5 Lyapunov times. Spike and burst statistics stayed within 0.2% of the reference, and the error (NRMSE 0.37) was far below the best baseline (1.02).",
+        "Linear and finite-time feedback silenced chaotic bursting (6 spikes to 0), and Pyragas control turned it into regular spiking, in all five reservoir realizations.",
+        "One current-conditioned network covered all three regimes and followed a changing current without resetting, while the baseline without the current input produced no spikes at all.",
+        "The best realization reconstructed the neuron's bifurcation sequence, with its period-adding steps, chaotic band and return to tonic spiking, from only three training currents."
+      ],
+      "coverTitle": "Teaching echo state networks to predict, and then control, a neuron's firing",
+      "image": "assets/img/projects/thesis/bifurcation-cover.webp",
+      "facts": [
+        {
+          "k": "University",
+          "v": "FAU Erlangen-Nürnberg"
+        },
+        {
+          "k": "Supervisor",
+          "v": "Marius E. Yamakou"
+        },
+        {
+          "k": "Submitted",
+          "v": "16 Oct 2026"
+        },
+        {
+          "k": "Length",
+          "v": "74 pages"
+        }
+      ],
+      "imageAlt": "Bifurcation diagram of the Hindmarsh–Rose neuron (top) and the one rebuilt by the current-conditioned echo state network (bottom)",
+      "gallery": [
+        {
+          "src": "assets/img/projects/thesis/esn-architecture.webp",
+          "fig": "Figure 2.3",
+          "caption": "How the echo state network works: a fixed random reservoir and a trained linear readout. For prediction it feeds its own output back in as the next input.",
+          "wide": true
+        },
+        {
+          "src": "assets/img/projects/thesis/firing-regimes.webp",
+          "fig": "Figure 2.2",
+          "caption": "The three firing regimes of the Hindmarsh–Rose neuron that the networks learn: periodic spiking, periodic bursting and chaotic bursting."
+        },
+        {
+          "src": "assets/img/projects/thesis/chaotic-prediction.webp",
+          "fig": "Figure 2.8",
+          "caption": "Held-out prediction of chaotic bursting. The network (dashed) follows the reference spike for spike; timing drifts by about one time unit only at the very end."
+        },
+        {
+          "src": "assets/img/projects/thesis/feedback-control.webp",
+          "fig": "Figure 2.9",
+          "caption": "Control on the digital twin: once switched on, linear and finite-time feedback hold the chaotic neuron at rest."
+        },
+        {
+          "src": "assets/img/projects/thesis/pyragas-control.webp",
+          "fig": "Figure 2.10",
+          "caption": "Pyragas delayed feedback turns chaotic bursting into regular, periodic spiking."
+        },
+        {
+          "src": "assets/img/projects/thesis/changing-current.webp",
+          "fig": "Figure 3.3",
+          "caption": "One current-conditioned network follows a changing input current without resetting, while the baseline without the current input produces no spikes."
+        },
+        {
+          "src": "assets/img/projects/thesis/bifurcation-diagram.webp",
+          "fig": "Figure 3.6",
+          "caption": "The bifurcation diagram rebuilt from only three training currents (dashed lines). The best reservoir (b) matches the true model (a); the other seeds show why results are reported across several reservoirs.",
+          "wide": true
+        }
+      ]
+    },
+    {
+      "id": "vit-peft",
+      "title": "Parameter-efficient fine-tuning of Vision Transformers",
+      "period": "Mar – Sep 2026",
+      "date": "2026-09",
+      "categories": [
+        "Machine learning",
+        "Research"
+      ],
+      "featured": false,
+      "status": "Completed",
+      "summary": "Reproduced and benchmarked AOFT, LoRA and Adapters on ViT-B/16 across VTAB-1k image classification, then extended the study to low-data settings.",
+      "metrics": [
+        {
+          "value": "72 / 72",
+          "label": "Experiments run on A100 GPUs"
+        },
+        {
+          "value": "88 / 88",
+          "label": "Automated tests passing"
+        }
+      ],
+      "tags": [
+        "PyTorch",
+        "ViT-B/16",
+        "LoRA",
+        "Adapters",
+        "SLURM",
+        "HPC"
+      ],
+      "github": "",
+      "problem": "Fine-tuning a full Vision Transformer is expensive. Parameter-efficient methods promise similar accuracy, but how do they hold up when training data is scarce?",
+      "approach": [
+        "Reproduced AOFT, LoRA and Adapter fine-tuning for ViT-B/16 with controlled experiments across VTAB-1k datasets.",
+        "Extended the original study with low-data robustness experiments.",
+        "Built a reproducible pipeline for training, hyperparameter evaluation, metric aggregation and validation.",
+        "Ran all experiments on NVIDIA A100 GPUs through SLURM on a high-performance computing cluster."
+      ],
+      "results": [
+        "72 of 72 final experiments completed, with no duplicate runs and no tuning on the test set.",
+        "Compared methods with accuracy gains and 95% bootstrap confidence intervals."
+      ],
+      "coverTitle": "How well do LoRA, Adapters and AOFT hold up when training data is scarce?",
+      "image": ""
+    },
+    {
+      "id": "ai-systems",
+      "title": "Game-playing agents with planning and heuristic search",
+      "period": "Feb 2026",
+      "date": "2026-02",
+      "categories": [
+        "AI & algorithms"
+      ],
+      "featured": false,
+      "status": "Completed",
+      "summary": "Autonomous agents for the Wumpus Cave and FAUhalma environments, built with depth-first search, backtracking, beam search and heuristic evaluation.",
+      "metrics": [
+        {
+          "value": "~800",
+          "label": "Server runs"
+        },
+        {
+          "value": "0.56",
+          "label": "Score in the two-player environment"
+        }
+      ],
+      "tags": [
+        "Python",
+        "Graph search",
+        "Beam search",
+        "Dynamic programming"
+      ],
+      "github": "",
+      "problem": "Agents have to choose good moves fast in environments too large to search exhaustively.",
+      "approach": [
+        "Built agents for Wumpus Cave and FAUhalma using depth-first search, backtracking and beam search.",
+        "Designed heuristic evaluation functions to rank moves."
+      ],
+      "results": [
+        "Tested the FAUhalma agent across about 800 server runs, scoring 0.56 against other agents."
+      ],
+      "coverTitle": "Search agents that plan their moves in Wumpus Cave and FAUhalma",
+      "image": ""
+    }
+  ],
+  "achievements": [
+    {
+      "title": "1st place, Claude Community Build Night #2",
+      "type": "Award",
+      "org": "Claude Community Nuremberg at ZOLLHOF Tech Incubator",
+      "date": "2026-09",
+      "detail": "Won the community vote with int_review(), an AI interview coach my team of four built and demoed in one evening.",
+      "project": "int-review"
+    },
+    {
+      "title": "Led my bachelor's capstone team",
+      "type": "Leadership",
+      "org": "Rajalakshmi Institute of Technology",
+      "date": "",
+      "detail": "Led a three-person team through the final-year capstone project."
+    },
+    {
+      "title": "Campus Ambassador",
+      "type": "Leadership",
+      "org": "DevTown, at Rajalakshmi Institute of Technology",
+      "date": "2022",
+      "detail": "Represented DevTown on campus, promoting its tech learning programmes to students."
+    },
+    {
+      "title": "Microsoft Certified: Azure AI Fundamentals",
+      "type": "Certification",
+      "org": "Microsoft",
+      "date": "2022",
+      "detail": "Core AI and machine learning concepts and the Azure AI services for vision, language and conversational AI."
+    },
+    {
+      "title": "Databases and SQL for Data Science with Python",
+      "type": "Certification",
+      "org": "IBM, via Coursera",
+      "date": "2024-03",
+      "detail": "18-hour course: relational databases, joins, views, transactions, stored procedures and SQL from Python."
+    },
+    {
+      "title": "Machine Learning with Applications to Object Recognition",
+      "type": "Certification",
+      "org": "Infosys Springboard",
+      "date": "2023",
+      "detail": "Machine learning fundamentals applied to recognising objects in images."
+    },
+    {
+      "title": "IBM Cloud Essentials v3",
+      "type": "Certification",
+      "org": "IBM",
+      "date": "2022",
+      "detail": "Cloud computing fundamentals and IBM Cloud services."
+    },
+    {
+      "title": "Ready, Set, Agile! Virtual Experience Program",
+      "type": "Certification",
+      "org": "Cognizant, via Forage",
+      "date": "2022",
+      "detail": "How agile delivery works inside a large IT services company."
+    },
+    {
+      "title": "Qlik Sense",
+      "type": "Certification",
+      "org": "Udemy, in progress",
+      "date": "",
+      "detail": "Data Manager, associative data models, star and snowflake schemas, and app development."
+    }
+  ],
+  "education": [
+    {
+      "degree": "MSc Data Science",
+      "school": "Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU)",
+      "location": "Erlangen, Germany",
+      "start": "Oct 2024",
+      "end": "2026",
+      "detail": "Specialisation in artificial intelligence and machine learning. Thesis: Predicting Complex Bifurcations in Nonlinear Neural Dynamics Using Parameter-Aware Reservoir Computing, supervised by Marius E. Yamakou, submitted October 2026.",
+      "highlights": [],
+      "tags": [
+        "Machine learning",
+        "Deep learning",
+        "Reservoir computing",
+        "HPC"
+      ]
+    },
+    {
+      "degree": "BTech Artificial Intelligence and Data Science",
+      "school": "Rajalakshmi Institute of Technology, Anna University",
+      "location": "Chennai, India",
+      "start": "Sep 2020",
+      "end": "May 2024",
+      "detail": "Two-year research assistantship in the Data Analysis Lab alongside the degree.",
+      "highlights": [],
+      "tags": [
+        "AI",
+        "Data science",
+        "Python"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "Machine learning",
+      "items": [
+        "scikit-learn",
+        "PyTorch",
+        "TensorFlow",
+        "Keras",
+        "Deep learning",
+        "Time-series analysis",
+        "Predictive modelling",
+        "Statistical analysis"
+      ]
+    },
+    {
+      "group": "Generative AI",
+      "items": [
+        "RAG",
+        "LLMs (Claude API, Ollama)",
+        "LangChain",
+        "LangGraph",
+        "LangSmith",
+        "ChromaDB",
+        "Embeddings",
+        "FastAPI",
+        "Streamlit"
+      ]
+    },
+    {
+      "group": "Programming",
+      "items": [
+        "Python",
+        "SQL",
+        "C++",
+        "VBA",
+        "PySpark"
+      ]
+    },
+    {
+      "group": "Business intelligence",
+      "items": [
+        "Power BI",
+        "DAX",
+        "Power Query",
+        "KPI development",
+        "Data modelling",
+        "Tableau",
+        "Qlik Sense",
+        "Excel"
+      ]
+    },
+    {
+      "group": "Data and platforms",
+      "items": [
+        "MySQL",
+        "MongoDB",
+        "Azure SQL Database",
+        "Snowflake",
+        "Databricks",
+        "ETL"
+      ]
+    },
+    {
+      "group": "Automation",
+      "items": [
+        "Power Automate",
+        "Copilot Studio",
+        "n8n",
+        "Microsoft 365"
+      ]
+    },
+    {
+      "group": "Engineering tools",
+      "items": [
+        "Git",
+        "GitHub",
+        "Docker",
+        "Jupyter",
+        "SLURM",
+        "OpenShift"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "C1"
+    },
+    {
+      "name": "German",
+      "level": "A2, working toward B1"
+    }
+  ],
+  "updates": [],
+  "publications": [
+    {
+      "title": "Predicting Complex Bifurcations in Nonlinear Neural Dynamics Using Parameter-Aware Reservoir Computing",
+      "type": "Master's thesis",
+      "venue": "Faculty of Sciences, Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU)",
+      "date": "2026-10",
+      "summary": "Neurons can fire periodically, in bursts or chaotically, and for a recorded cell the governing equations are rarely known. This thesis shows that echo state networks can learn such firing from data alone: they reproduce periodic spiking and bursting spike for spike, track chaotic bursting for about 3.5 Lyapunov times, and serve as a digital twin that feedback control can silence or regularise. Given the applied current as an extra input, a single network learns periodic and chaotic regimes together, follows changing currents, and in its best realization reconstructs the neuron's bifurcation diagram from only three training currents.",
+      "keywords": [
+        "Reservoir computing",
+        "Echo state networks",
+        "Hindmarsh–Rose model",
+        "Digital twin",
+        "Chaos control",
+        "Bifurcation analysis",
+        "Bayesian optimisation"
+      ],
+      "project": "thesis",
+      "link": "",
+      "supervisor": "Marius E. Yamakou",
+      "pages": 74
+    }
+  ]
+}
