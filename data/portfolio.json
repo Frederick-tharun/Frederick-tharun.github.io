@@ -138,6 +138,86 @@
   ],
   "projects": [
     {
+      "id": "multilingual-product-search",
+      "title": "Multilingual product search ranker on Amazon's Shopping Queries dataset",
+      "period": "Dec 2026",
+      "date": "2026-12",
+      "categories": [
+        "Machine learning"
+      ],
+      "featured": true,
+      "status": "Completed",
+      "award": "",
+      "summary": "Ranks the products a shopper sees for a search query in English, Spanish and Japanese. BM25, a PyTorch matching model trained from scratch and a LambdaMART ranker work together, with offline A/B tests, FAISS retrieval, a latency budget and an API with drift monitoring.",
+      "coverTitle": "Better product search in three languages, measured and served in under 10 ms",
+      "metrics": [
+        {
+          "value": "0.831 → 0.849",
+          "label": "nDCG on 14,496 held-out queries: BM25 vs full ranker"
+        },
+        {
+          "value": "24 → 8.9 ms",
+          "label": "Ranking time per query (p50) after profiling"
+        },
+        {
+          "value": "1.1M",
+          "label": "Labelled query-product pairs"
+        },
+        {
+          "value": "3",
+          "label": "Languages served by one model"
+        }
+      ],
+      "tags": [
+        "Python",
+        "PyTorch",
+        "LightGBM",
+        "Learning to rank",
+        "NLP",
+        "FAISS",
+        "ONNX Runtime",
+        "FastAPI",
+        "Docker",
+        "GitHub Actions"
+      ],
+      "github": "https://github.com/Frederick-tharun/multilingual-product-search",
+      "image": "assets/img/projects/multilingual-product-search/ndcg-by-store.webp",
+      "imageAlt": "Dot plot of nDCG by store for random order, BM25, the neural model and the combined LambdaMART ranker, which scores highest in English, Spanish and Japanese",
+      "problem": "Amazon's science blog describes the problem: shopping queries are short, often hard (negations such as gluten-free bread, attributes to parse), and asked in many languages. Amazon released the Shopping Queries (ESCI) dataset, 130,000 real queries with human labels for each product shown (Exact, Substitute, Complement or Irrelevant), to push research on matching queries to products.",
+      "approach": [
+        "Used the reduced ESCI ranking task: 48,300 queries and 1.1M labelled pairs in English, Spanish and Japanese, split by query so no test query is ever seen in training.",
+        "Lexical features: BM25 for title, brand, colour and bullet points with statistics per store, plus brand, colour, number and negation match flags. Japanese text is split into character bigrams.",
+        "Neural model in PyTorch, trained from scratch on CPU after Amazon's Semantic Product Search paper: hashed word and character n-grams, query and product towers, a 3-part hinge loss and a head that predicts Exact, Substitute, Complement or Irrelevant. One model covers all three languages.",
+        "LightGBM LambdaMART ranker on top, trained on a separate split with the ESCI gains, so it optimises the metric it is judged on.",
+        "Evaluation framework with nDCG and MRR by store and query type, and paired bootstrap tests for every comparison: the offline version of an A/B test.",
+        "Production side: FAISS HNSW retrieval over the catalogue, a FastAPI service with metrics and a request log, PSI drift monitoring, Docker, and 34 tests in GitHub Actions."
+      ],
+      "results": [
+        "The full ranker raised nDCG from 0.831 (BM25) to 0.849 and MRR from 0.770 to 0.807; the gain is significant (95% CI +0.017 to +0.020).",
+        "On its own the neural model scored just below BM25 (0.827), but adding it to the ranker was the largest single gain (+0.0125 nDCG). It was the only model to beat BM25 on negation queries.",
+        "One multilingual model did as well as one model per language, with no significant difference in any store.",
+        "Profiling showed where the time went; NumPy features and per-product caching cut ranking time from 24.2 ms to 8.9 ms at p50 with identical rankings, and an fp16 embedding table halved memory to 128 MB at the same nDCG.",
+        "Honest limit: as a first-stage retriever the embeddings found fewer exact products than BM25 (recall@100 0.36 vs 0.55 in the US store), because the model only learned to reorder the products already shown."
+      ],
+      "facts": [
+        {
+          "k": "Data",
+          "v": "Amazon ESCI dataset, Apache 2.0"
+        },
+        {
+          "k": "Languages",
+          "v": "English, Spanish, Japanese"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "assets/img/projects/multilingual-product-search/latency.webp",
+          "fig": "Latency",
+          "caption": "Time per ranking request on one CPU thread, about 23 candidates each: the first version, the optimised ranker with and without its product cache, and the neural model alone."
+        }
+      ]
+    },
+    {
       "id": "medops-copilot",
       "title": "MedOps Copilot: human-in-the-loop evidence desk for CT device safety",
       "period": "Dec 2026",
@@ -637,7 +717,9 @@
         "Deep learning",
         "Time-series analysis",
         "Predictive modelling",
-        "Statistical analysis"
+        "Statistical analysis",
+        "LightGBM",
+        "Learning to rank"
       ]
     },
     {
@@ -652,7 +734,8 @@
         "Embeddings",
         "FastAPI",
         "Streamlit",
-        "Semantic search"
+        "Semantic search",
+        "FAISS"
       ]
     },
     {
@@ -711,7 +794,8 @@
         "OpenShift",
         "Flask",
         "GitHub Actions",
-        "uv"
+        "uv",
+        "ONNX Runtime"
       ]
     }
   ],
