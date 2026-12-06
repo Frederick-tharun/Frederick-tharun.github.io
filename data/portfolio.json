@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-06",
   "profile": {
     "name": "Frederick Tharun Theodore",
     "shortName": "Frederick Theodore",
@@ -137,6 +137,91 @@
     }
   ],
   "projects": [
+    {
+      "id": "medops-copilot",
+      "title": "MedOps Copilot: human-in-the-loop evidence desk for CT device safety",
+      "period": "Dec 2026",
+      "date": "2026-12",
+      "categories": [
+        "Generative AI",
+        "Healthcare"
+      ],
+      "featured": true,
+      "status": "Completed",
+      "award": "",
+      "summary": "A local evidence desk for CT scanner recalls and adverse event reports. Search 235 public FDA records, open the original source, and turn a record into a cited internal note that a reviewer must approve before it is saved.",
+      "coverTitle": "Search FDA evidence, draft a cited note, and let a person approve it",
+      "metrics": [
+        {
+          "value": "235",
+          "label": "Public FDA records: 23 recalls, 212 MAUDE reports"
+        },
+        {
+          "value": "7/8 vs 1/8",
+          "label": "Paraphrased queries ranked first: embeddings vs keyword"
+        },
+        {
+          "value": "6/6",
+          "label": "Exact record IDs ranked first by both methods"
+        },
+        {
+          "value": "< 0.1 ms",
+          "label": "Median search time, warm"
+        }
+      ],
+      "tags": [
+        "Python",
+        "Flask",
+        "LangGraph",
+        "LangChain",
+        "Model2Vec",
+        "Semantic search",
+        "openFDA API",
+        "SQLite",
+        "Docker",
+        "uv",
+        "GitHub Actions"
+      ],
+      "github": "https://github.com/Frederick-tharun/medops-copilot",
+      "image": "assets/img/projects/medops-copilot/review-draft.webp",
+      "imageAlt": "MedOps Copilot showing a cited draft note for FDA recall Z-0037-2025, awaiting review with Approve and save and Reject draft buttons",
+      "problem": "Teams that monitor medical device safety review public recalls and adverse event reports and write internal notes about them. Every statement in such a note has to trace back to its source, and a person, not a model, has to decide what goes into the record.",
+      "approach": [
+        "Imported an openFDA snapshot for CT scanners (product code JAK): 23 device recalls and 212 MAUDE adverse event reports from 2024. The import records the retrieval time, query filters, source URLs and a SHA-256 digest, and leaves out patient records, contact fields and free-text narratives.",
+        "Search combines exact record-ID lookup with weighted keyword ranking, plus optional semantic search with Model2Vec embeddings and cosine similarity.",
+        "A LangGraph workflow pauses twice for a person: once to choose the evidence and once to approve or reject the draft. Its checkpoints let a review survive a browser refresh.",
+        "LangChain Core carries the source metadata into a cited note template, so every note links back to the FDA record. Only approved notes are written to SQLite.",
+        "Built as a Flask web app with CSRF protection, input validation and stale-tab checks, with uv-locked dependencies, a Docker image and a GitHub Actions test suite on Ubuntu and macOS."
+      ],
+      "results": [
+        "On 20 hand-labelled queries, embeddings ranked the right record first for 7 of 8 paraphrased queries, against 1 of 8 for keyword search. Both ranked all 6 exact record IDs first.",
+        "Keyword search correctly returned nothing for all 6 queries without a matching record; embeddings returned one unrelated result (for a hospital invoice query), a trade-off documented in the README.",
+        "Searches take well under a millisecond once warm (median 0.055 ms for keyword, 0.089 ms for embeddings).",
+        "7 automated tests cover the review flow, including stale browser tabs and source filters, and pass on every push."
+      ],
+      "facts": [
+        {
+          "k": "Data",
+          "v": "openFDA, product code JAK (CT)"
+        },
+        {
+          "k": "Version",
+          "v": "0.2.0"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "assets/img/projects/medops-copilot/search-results.webp",
+          "fig": "Search",
+          "caption": "Search the 2024 snapshot by record ID or keywords, filter by source and date, and open the original FDA record or its source JSON. Picking a record produces the cited draft shown above."
+        },
+        {
+          "src": "assets/img/projects/medops-copilot/saved-note.webp",
+          "fig": "Approved",
+          "caption": "Only an approved note is saved to the local SQLite database; rejecting the draft ends the review without a note."
+        }
+      ]
+    },
     {
       "id": "paperpilot",
       "title": "PaperPilot: research assistant with cited answers",
@@ -566,7 +651,8 @@
         "ChromaDB",
         "Embeddings",
         "FastAPI",
-        "Streamlit"
+        "Streamlit",
+        "Semantic search"
       ]
     },
     {
@@ -600,7 +686,9 @@
         "Azure SQL Database",
         "Snowflake",
         "Databricks",
-        "ETL"
+        "ETL",
+        "SQLite",
+        "REST APIs"
       ]
     },
     {
@@ -620,7 +708,10 @@
         "Docker",
         "Jupyter",
         "SLURM",
-        "OpenShift"
+        "OpenShift",
+        "Flask",
+        "GitHub Actions",
+        "uv"
       ]
     }
   ],
