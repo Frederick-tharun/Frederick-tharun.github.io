@@ -138,6 +138,64 @@
   ],
   "projects": [
     {
+      "id": "purchase-order-exception-review",
+      "title": "Purchase Order Exception Review",
+      "period": "Dec 2026",
+      "date": "2026-12-19",
+      "categories": [
+        "AI & algorithms"
+      ],
+      "featured": false,
+      "status": "Working product prototype",
+      "summary": "A local accounts-payable review desk that catches quantity, price, currency and receipt discrepancies before payment, with traceable policy evidence and a human decision.",
+      "coverTitle": "Catch invoice discrepancies before payment",
+      "metrics": [
+        {
+          "value": "12/12",
+          "label": "Synthetic invoice lines matched the answer key"
+        },
+        {
+          "value": "4 / 8",
+          "label": "Matched lines / lines requiring review in the fixture"
+        }
+      ],
+      "tags": [
+        "Python",
+        "Three-way matching",
+        "Policy evidence",
+        "SQLite",
+        "Human review",
+        "CSV"
+      ],
+      "github": "https://github.com/Frederick-tharun/purchase-order-exception-review",
+      "image": "assets/img/projects/purchase-order-exception-review/review-queue.webp",
+      "imageAlt": "Purchase Order Exception Review intake with three CSV upload fields and the result of a synthetic 12-line invoice batch.",
+      "problem": "An invoice can look ready to pay even when goods have not arrived, the quantity is higher than ordered, or the price or currency differs. Accounts payable needs to compare what was ordered, received, and billed and document the reason for putting a line in review.",
+      "approach": [
+        "Joins invoice lines to purchase-order lines, sums the corresponding goods receipts, and compares quantities, currency, and exact-decimal unit prices.",
+        "Turns mismatches into an exception queue showing the source values, individual flags, and relevant policy clauses.",
+        "Records a person's decision and review note in SQLite; never connects to SAP or initiates payment."
+      ],
+      "results": [
+        "Agreed with the answer key on all 12 synthetic lines, including four matches, eight requiring review, and a line with both a receipt shortfall and a price variance.",
+        "Verified three-file uploads, policy overrides and reviewer notes in a local browser. These checks cover a limited fictional fixture, not production accuracy."
+      ],
+      "facts": [
+        {
+          "k": "Business area",
+          "v": "Accounts payable"
+        },
+        {
+          "k": "Data",
+          "v": "Synthetic purchase orders, receipts and invoices"
+        },
+        {
+          "k": "Deployment",
+          "v": "Local prototype, no SAP integration"
+        }
+      ]
+    },
+    {
       "id": "multilingual-product-search",
       "title": "Multilingual product search ranker on Amazon's Shopping Queries dataset",
       "period": "Dec 2026",
