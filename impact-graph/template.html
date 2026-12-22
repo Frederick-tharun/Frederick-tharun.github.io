@@ -218,13 +218,24 @@
       </div>
       <article></article>
     </section>
+    <details style="margin-top:20px;line-height:1.6"><summary style="cursor:pointer;font-weight:600">Dataset & evaluation</summary>
+    <p>369 synthetic records · 76 sensors · 304 checks. Complete graph answers matched SQL on every check. Removing 37 links reduced average recall to 84.5%. These checks measure consistency on simulated records, not field performance.</p><a href="https://github.com/Frederick-tharun/Frederick-tharun.github.io/tree/impact-graph/impact-graph">Source code and evaluation method ↗</a></details>
     <footer>
       Candidate impacts for engineering review only. Counts show distinct items.
       Select a node to inspect its evidence.
     </footer>
   </main>
   <script>
-    const data = /*DATA*/ null,
+    const links = /*DATA*/ null,
+    data = {};
+    function trace(node,seen=[],chain=[]) {
+      return links.filter(e=>e.a===node&&!seen.includes(e.b)).flatMap(e=>{
+        const next=[...chain,e];
+        return [next,...trace(e.b,[...seen,e.b],next)];
+      });
+    }
+    for (const id of [...new Set(links.filter(e=>e.r==="feeds").map(e=>e.a))].sort()) data[id]=trace(id,[id]);
+    const
       $ = (s) => document.querySelector(s),
       sel = $("#sensor"),
       kinds = {
@@ -314,7 +325,7 @@
             "</text></g>";
         }),
       );
-      let selected = paths.filter((p) => p.some((e) => e.b === focus));
+      let selected = paths.filter((p) => p.at(-1).b === focus);
       for (let e of edges) {
         let [x, y] = pos[e.a],
           [u, v] = pos[e.b],

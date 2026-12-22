@@ -135,6 +135,6 @@ if __name__ == "__main__":
         html = (
             (ROOT / "template.html")
             .read_text()
-            .replace("/*DATA*/ null", json.dumps({s: paths(s) for s in sensors}))
+            .replace("/*DATA*/ null", json.dumps(edges, separators=(",", ":")))
         )
         (ROOT / "docs/index.html").write_text(html)

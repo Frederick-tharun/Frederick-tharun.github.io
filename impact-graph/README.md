@@ -2,7 +2,7 @@
 
 **Which products need review when sensor FT-12 changes?** Valve B20 is reachable through both a filler and a mixer. Valve B22 is reachable through the filler alone. Counting paths would inflate the product count. This tool counts distinct products and preserves both routes to B20 for inspection.
 
-[Open the standalone file](docs/index.html) by downloading the raw HTML and opening it in a browser. All demo data travels with the file. No account or API key is required.
+[Try the interactive demo](https://frederick-tharun.github.io/impact-graph/) or use [the standalone file](docs/index.html) by downloading the raw HTML and opening it in a browser. All demo data travels with the file. No account or API key is required.
 
 ## Walkthrough
 
@@ -11,7 +11,7 @@
 3. Choose Documents to trace calibration and machine procedures. Export evidence saves the entire filtered set as JSON.
 4. Switch to TS-41. Two machines feed two lines that produce three distinct products.
 
-The app suggests review candidates. An engineer still decides whether a change affects compatibility or requires work. This independent demonstration uses 27 fictional records and contains no employer or customer information.
+The app suggests review candidates. An engineer still decides whether a change affects compatibility or requires work. This independent demonstration uses 369 fictional records across 76 sensors and contains no employer or customer information.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ Open [the viewer](http://127.0.0.1:8000/) or [interactive API docs](http://127.0
 
 ## How it works
 
-The parser reads one source ID and one controlled sentence per line from [the fixture](data/records.txt). Each directed edge retains the original statement. A cycle-safe search enumerates simple paths. The browser uses a generated snapshot for offline use. Run `python graph.py` after editing the fixture or HTML template. The layout assumes the small example topology.
+The parser reads one source ID and one controlled sentence per line from [the fixture](data/records.txt). Each directed edge retains the original statement. A cycle-safe search enumerates simple paths. The browser uses a generated edge list and client-side traversal for offline use. Run `python graph.py` after editing the fixture or HTML template. The layout assumes the small example topology.
 
 | Subject | Relation | Object |
 | --- | --- | --- |
@@ -44,14 +44,17 @@ Questions use a constrained vocabulary. Specify one sensor ID and optionally mac
 
 ## Retrieval experiment
 
-Four hand-labelled product questions, with a maximum of eight records per query. Compare downstream traversal with cosine similarity on character TF-IDF vectors of individual sentences. Score the distinct product statements among returned records. The lexical baseline retrieves every product statement, including unrelated ones.
+Run `python generate.py` to recreate the data from four original sensors and 24 simulated cells. Run `python evaluate.py` for the table below. Regenerate the offline viewer with `python graph.py`.
 
-| Retrieval | Mean precision | Mean recall |
-| --- | ---: | ---: |
-| TF-IDF top 8 | 0.50 | 1.00 |
-| Graph traversal | 1.00 | 1.00 |
+We ask one question per sensor for each of four categories (machines, lines, products, documents). Expected sets come from separately parsed SQL joins over the same source facts. Four manually specified product cases provide an additional sanity check. Each graph result uses at most eight distinct records. The baseline uses the eight highest-scoring character TF-IDF matches, filtered by requested category. The missing-link experiment retains 332 randomly selected records (seed 118) and compares with the complete reference.
 
-This tiny test demonstrates how known links narrow a review list. It measures neither real factory outcomes nor general performance against embedding-based RAG. The graph benefits from predefined relations. Missing or stale links can hide relevant products.
+| Method | Macro precision | Macro recall | Exact set match |
+| --- | ---: | ---: | ---: |
+| Complete graph | 100% | 100% | 100% |
+| TF-IDF top 8 | 28.55% | 37.17% | 22.70% |
+| Graph missing 37 links | 93.42% | 84.54% | 74.34% |
+
+An empty answer scores zero for precision and recall. All reference sets are nonempty. These 304 deterministic checks test consistency on a known schema. They cannot establish accuracy on unseen factory documents. The graph has explicit links while TF-IDF only ranks individual sentences. No embedding or LLM benchmark is implied.
 
 ## Optional integrations
 

@@ -40,3 +40,26 @@ class TestGraph(unittest.TestCase):
             ["Press P1", "Press P2"],
         )
         self.assertIn("Impact Graph", c.get("/").text)
+
+    def test_sql(self):
+        from evaluate import oracle
+
+        cases = oracle()
+        self.assertEqual(len(cases), 304)
+        for (sensor, category), expected in cases.items():
+            with self.subTest(sensor=sensor, category=category):
+                self.assertEqual(
+                    {p[-1]["b"] for p in ask(sensor + " " + category)}, expected
+                )
+
+    def test_disconnect(self):
+        reduced = [e for e in edges if e["ref"] != "LAY-01"]
+        self.assertFalse(
+            any(p[-1]["b"] == "Seal A10" for p in paths("Sensor TS-41", reduced))
+        )
+
+    def test_shared_survives(self):
+        reduced = [e for e in edges if e["ref"] != "LAY-02"]
+        self.assertTrue(
+            any(p[-1]["b"] == "Valve B20" for p in paths("Sensor FT-12", reduced))
+        )
