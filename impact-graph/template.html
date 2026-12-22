@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Impact Graph · Engineering review</title>
+  /><title>Impact Graph · Semiconductor change analysis</title>
   <style>
     * {
       box-sizing: border-box;
@@ -95,7 +95,7 @@
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
       margin: 22px 0;
     }
@@ -129,7 +129,7 @@
     svg {
       display: block;
       width: 100%;
-      min-width: 780px;
+      min-width: 960px;
     }
     g {
       cursor: pointer;
@@ -184,29 +184,30 @@
   <header>
     <div>
       <strong><i>◈</i>Impact Graph</strong
-      ><small>Engineering &nbsp; / &nbsp; Synthetic plant</small>
+      ><small>Automotive MEMS &nbsp; / &nbsp; Synthetic fab</small>
     </div>
   </header>
   <main>
     <div class="bar">
       <div>
-        <small>Change review</small>
-        <h1>What depends on this sensor?</h1>
+        <small>Semiconductor knowledge graph</small>
+        <h1>Trace a wafer fab change</h1>
       </div>
       <button id="save">↓ Export evidence</button>
     </div>
     <p>
-      Choose a component or ask which machines, lines, products or documents
-      need review.
+      A temperature sensor is due for replacement. Trace TS-41 through the furnaces to scheduled wafer lots, automotive MEMS products and quality procedures.
     </p>
     <form>
       <select id="sensor" aria-label="Sensor"></select
       ><input
         id="q"
         aria-label="Impact question"
-        placeholder="Which products depend on TS-41?"
+        placeholder="Which wafer batches depend on TS-41?"
       /><button class="primary">Trace impact</button>
-    </form>
+    <!--LOCAL--></form>
+    <div class="bar" style="margin:15px 0"><div><label for="lot">Find upstream sensors by lot </label><select id="lot"></select></div><div id="back"></div></div>
+    <div id="summary" aria-live="polite"></div>
     <div id="msg" role="alert"></div>
     <div class="stats"></div>
     <section class="panel">
@@ -214,14 +215,14 @@
         <strong id="title"></strong><button id="reset">Show all paths</button>
       </div>
       <div class="map">
-        <svg viewBox="0 0 960 360" aria-label="Downstream dependencies"></svg>
+        <svg viewBox="0 0 1170 360" aria-label="Downstream dependencies"></svg>
       </div>
       <article></article>
     </section>
     <details style="margin-top:20px;line-height:1.6"><summary style="cursor:pointer;font-weight:600">Dataset & evaluation</summary>
-    <p>369 synthetic records · 76 sensors · 304 checks. Complete graph answers matched SQL on every check. Removing 37 links reduced average recall to 84.5%. These checks measure consistency on simulated records, not field performance.</p><a href="https://github.com/Frederick-tharun/Frederick-tharun.github.io/tree/impact-graph/impact-graph">Source code and evaluation method ↗</a></details>
+    <p>Independent synthetic demonstration using 440 records, 76 sensors and 71 wafer lots. 380 SQL checks. No Bosch data or affiliation. Complete graph answers matched SQL on every check. Removing 44 links reduced average recall to 77.7%. These checks measure consistency on simulated records, not field performance.</p><a href="https://github.com/Frederick-tharun/Frederick-tharun.github.io/tree/impact-graph/impact-graph">Source code and evaluation method ↗</a></details>
     <footer>
-      Candidate impacts for engineering review only. Counts show distinct items.
+      Synthetic schedules show potential exposure. They do not establish actual wafer history or defects. Counts show distinct items.
       Select a node to inspect its evidence.
     </footer>
   </main>
@@ -239,9 +240,9 @@
       $ = (s) => document.querySelector(s),
       sel = $("#sensor"),
       kinds = {
-        feeds: "Machines",
+        feeds: "Tools",
         serves: "Lines",
-        produces: "Products",
+        schedules:"Wafer lots", produces: "Products",
         requires: "Documents",
       };
     for (let s of Object.keys(data)) sel.add(new Option(s, s));
@@ -249,7 +250,25 @@
     let paths,
       focus = "",
       filter = "all";
+    const lot=$("#lot");
+    lot.add(new Option("Select wafer lot",""));
+    for (const id of links.filter(e=>e.r==="schedules").map(e=>e.b).sort()) lot.add(new Option(id,id));
+    function upstream(){
+      $("#back").replaceChildren();
+      if(!lot.value)return;
+      for(const [sensor,ps] of Object.entries(data)){
+        if(!ps.some(p=>p.at(-1).b===lot.value))continue;
+        const btn=document.createElement("button");
+        btn.textContent=sensor;
+        btn.onclick=()=>{sel.value=sensor;filter="schedules";focus=lot.value;$("#q").value="";draw()};
+        $("#back").append(btn);
+      }
+    }
+    lot.onchange=()=>{upstream();if(lot.value)$("#back button").click();else reset()};
     function draw() {
+      if(focus!==lot.value){lot.value="";upstream()}
+      $("#summary").textContent="";
+      $("#msg").textContent="";
       const all = data[sel.value],
         root = sel.value;
       paths = all.filter((p) => filter === "all" || p.at(-1).r === filter);
@@ -292,9 +311,9 @@
         lines = "";
       groups.forEach((list, i) =>
         list.forEach((name, j) => {
-          let x = 100 + 245 * Math.min(i, 3),
-            y = i === 4 ? 307 : 135 + (j - (list.length - 1) / 2) * 70;
-          if (i === 4) x = 220 + 235 * j;
+          let x = 108 + 238 * Math.min(i, 4),
+            y = i === 5 ? 307 : 135 + (j - (list.length - 1) / 2) * 70;
+          if (i === 5) x = 220 + 235 * j;
           pos[name] = [x, y];
           let dark = name === root || name === focus;
           nodes +=
@@ -307,13 +326,13 @@
             '" width="176" height="46" rx="9" fill="' +
             (dark
               ? "#103952"
-              : i === 4
+              : i === 5
                 ? "#fff5df"
-                : i === 3
+                : i === 4
                   ? "#d8f6ee"
                   : "#f2f6fc") +
             '" stroke="' +
-            (i === 4 ? "#ddba71" : "#91b1c9") +
+            (i === 5 ? "#ddba71" : "#91b1c9") +
             '"/><text x="' +
             x +
             '" y="' +
@@ -332,10 +351,10 @@
           doc = e.r === "requires";
         let d = doc
           ? "M" +
-            x +
+            (x-55) +
             " " +
             (y + 23) +
-            " V" +
+            " h-45 V" +
             (242 + edges.indexOf(e) * 2) +
             " H" +
             u +
@@ -412,10 +431,10 @@
         q.match(/[\w-]+/g)?.includes(s.split(" ")[1].toLowerCase()),
       );
       let keys = [
-        "machines?",
+        "machines?|tools?|equipment",
         "lines?",
-        "products?",
-        "documents?|procedures?|manuals?",
+        "lots?|batch(?:es)?","products?|devices?",
+        "documents?|procedures?|manuals?|sops?",
       ]
         .map((w, i) =>
           new RegExp("\\b(" + w + ")\\b").test(q)
@@ -433,6 +452,20 @@
       focus = "";
       $("#msg").textContent = "";
       draw();
+    };
+    if($("#ai"))$("#ai").onclick=async()=>{
+      const question=$("#q").value.trim();
+      if(!question){$("#msg").textContent="Enter a question with one sensor ID.";return}
+      $("#ai").disabled=true;
+      $("#msg").textContent="Interpreting with local Ollama…";
+      try{
+        const res=await fetch("/api/interpret",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
+        const result=await res.json();
+        if(!res.ok)throw Error(typeof result.detail==="string"?result.detail:"Check question length.");
+        sel.value=result.sensor;filter=result.kind;focus="";draw();
+        $("#summary").textContent=result.answer;
+      }catch(error){$("#msg").textContent=error.message}
+      finally{$("#ai").disabled=false}
     };
     $("#save").onclick = () => {
       let a = document.createElement("a");

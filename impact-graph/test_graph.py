@@ -12,7 +12,7 @@ class TestGraph(unittest.TestCase):
 
     def test_shared(self):
         self.assertEqual(
-            len([p for p in ask("FT-12 products") if p[-1]["b"] == "Valve B20"]), 2
+            len([p for p in ask("FT-12 products") if p[-1]["b"] == "Gyroscope B20"]), 2
         )
 
     def test_refs(self):
@@ -37,7 +37,7 @@ class TestGraph(unittest.TestCase):
         self.assertEqual(c.get("/api/ask?q=bad").status_code, 422)
         self.assertEqual(
             c.get("/api/ask?q=PT-09+machines").json()["review"],
-            ["Press P1", "Press P2"],
+            ["Etcher P1", "Etcher P2"],
         )
         self.assertIn("Impact Graph", c.get("/").text)
 
@@ -45,7 +45,7 @@ class TestGraph(unittest.TestCase):
         from evaluate import oracle
 
         cases = oracle()
-        self.assertEqual(len(cases), 304)
+        self.assertEqual(len(cases), 380)
         for (sensor, category), expected in cases.items():
             with self.subTest(sensor=sensor, category=category):
                 self.assertEqual(
@@ -55,11 +55,50 @@ class TestGraph(unittest.TestCase):
     def test_disconnect(self):
         reduced = [e for e in edges if e["ref"] != "LAY-01"]
         self.assertFalse(
-            any(p[-1]["b"] == "Seal A10" for p in paths("Sensor TS-41", reduced))
+            any(
+                p[-1]["b"] == "Accelerometer A10"
+                for p in paths("Sensor TS-41", reduced)
+            )
         )
 
     def test_shared_survives(self):
         reduced = [e for e in edges if e["ref"] != "LAY-02"]
         self.assertTrue(
-            any(p[-1]["b"] == "Valve B20" for p in paths("Sensor FT-12", reduced))
+            any(p[-1]["b"] == "Gyroscope B20" for p in paths("Sensor FT-12", reduced))
         )
+
+    def test_batch(self):
+        self.assertEqual(
+            {p[-1]["b"] for p in ask("TS-41 wafer batches")},
+            {"Lot W-1014", "Lot W-1015", "Lot W-1016"},
+        )
+        self.assertEqual(
+            {s for s in sensors if any(p[-1]["b"] == "Lot W-1016" for p in paths(s))},
+            {"Sensor TS-41", "Sensor FT-12", "Sensor TS-42"},
+        )
+
+    def test_ollama_contract(self):
+        from unittest.mock import patch
+        import io, json
+
+        client = TestClient(app)
+
+        def request():
+            return client.post(
+                "/api/interpret",
+                json={"question": "Which runs should I check for TS-41?"},
+            )
+
+        with patch("app.urlopen") as model:
+            model.return_value = io.BytesIO(
+                json.dumps({"response": '{"intent":"schedules"}'}).encode()
+            )
+            result = request().json()
+            self.assertIn("Lot W-1014", result["answer"])
+            self.assertEqual(len(result["paths"]), 3)
+            model.return_value = io.BytesIO(
+                json.dumps({"response": '{"intent":"invent"}'}).encode()
+            )
+            self.assertEqual(request().status_code, 422)
+            model.side_effect = OSError()
+            self.assertEqual(request().status_code, 503)

@@ -11,7 +11,7 @@ records = (ROOT / "data/records.txt").read_text().splitlines()
 def extract(line):
     ref, text = line.split("|", 1)
     match = re.fullmatch(
-        r"([\w -]+?) (feeds|serves|produces|requires) ([\w -]+)\.", text
+        r"([\w -]+?) (feeds|serves|schedules|produces|requires) ([\w -]+)\.", text
     )
     if not match:
         raise ValueError(line)
@@ -60,7 +60,7 @@ def database(write=False, sensor=None):
                 ).consume()
                 return
             rows = session.run(
-                """MATCH p=(:ImpactDemo {name:$sensor})-[:IMPACT_LINK*1..3]->(:ImpactDemo)
+                """MATCH p=(:ImpactDemo {name:$sensor})-[:IMPACT_LINK*1..4]->(:ImpactDemo)
                 RETURN [r IN relationships(p) | r.ref] AS refs""",
                 sensor=sensor,
             )
@@ -84,10 +84,11 @@ def ask(q):
     kinds = [
         k
         for k, w in [
-            ("produces", "products?"),
+            ("schedules", "lots?|batch(?:es)?"),
+            ("produces", "products?|devices?"),
             ("serves", "lines?"),
-            ("feeds", "machines?"),
-            ("requires", "documents?|procedures?|manuals?"),
+            ("feeds", "machines?|tools?|equipment"),
+            ("requires", "documents?|procedures?|manuals?|sops?"),
         ]
         if re.search(r"\b(" + w + r")\b", q.lower())
     ]

@@ -1,17 +1,17 @@
-# Impact Graph
+# Impact Graph · Industrial Knowledge Graph for Semiconductor Change Impact Analysis
 
-**Which products need review when sensor FT-12 changes?** Valve B20 is reachable through both a filler and a mixer. Valve B22 is reachable through the filler alone. Counting paths would inflate the product count. This tool counts distinct products and preserves both routes to B20 for inspection.
+**A temperature sensor needs replacement. Which scheduled wafer lots should an engineer review?** In this simulated automotive MEMS fab, TS-41 supplies two furnaces on different production lines. Three scheduled lots connect those lines to two accelerometer models and a gyroscope.
 
-[Try the interactive demo](https://frederick-tharun.github.io/impact-graph/) or use [the standalone file](docs/index.html) by downloading the raw HTML and opening it in a browser. All demo data travels with the file. No account or API key is required.
+[Try the live viewer](https://frederick-tharun.github.io/impact-graph/) or download [the standalone HTML](docs/index.html). The scenario is inspired by the semiconductor industry. It is an independent demonstration with no Bosch affiliation or proprietary data.
 
 ## Walkthrough
 
-1. Ask `Which products depend on FT-12?`
-2. Select Valve B20. Inspect both paths and their source references.
-3. Choose Documents to trace calibration and machine procedures. Export evidence saves the entire filtered set as JSON.
-4. Switch to TS-41. Two machines feed two lines that produce three distinct products.
+1. Ask `Which wafer batches depend on TS-41?` to find W-1014, W-1015 and W-1016.
+2. Select W-1016 in the reverse lookup. Switch between FT-12, TS-41 and TS-42 to inspect contributing tools.
+3. Choose FT-12, then Products and Gyroscope B20. Both the coater and furnace routes reach the same lot. The product counts once while the evidence preserves both paths.
+4. Choose Documents to review procedures. Export evidence saves the entire active category for the selected sensor as JSON.
 
-The app suggests review candidates. An engineer still decides whether a change affects compatibility or requires work. This independent demonstration uses 369 fictional records across 76 sensors and contains no employer or customer information.
+The 440 synthetic statements describe a static schedule, not manufacturing history. A link identifies a candidate for review. Determining actual exposure would require timestamps, tool logs and approved change windows.
 
 ## Run locally
 
@@ -37,30 +37,33 @@ The parser reads one source ID and one controlled sentence per line from [the fi
 | --- | --- | --- |
 | Sensor | feeds | Machine |
 | Machine | serves | Line |
-| Line | produces | Product |
+| Line | schedules | Wafer lot |
+| Wafer lot | produces | MEMS product |
 | Sensor or machine | requires | Document |
 
-Questions use a constrained vocabulary. Specify one sensor ID and optionally machines, lines, products or documents. Without a recognized category the full downstream view appears. The tool does not interpret negation, reverse queries or arbitrary engineering questions.
+Questions use a constrained vocabulary. Specify one sensor ID and optionally tools, lines, lots, products or documents. Without a recognized category the full downstream view appears. The tool does not interpret negation, reverse queries or arbitrary engineering questions.
 
 ## Retrieval experiment
 
 Run `python generate.py` to recreate the data from four original sensors and 24 simulated cells. Run `python evaluate.py` for the table below. Regenerate the offline viewer with `python graph.py`.
 
-We ask one question per sensor for each of four categories (machines, lines, products, documents). Expected sets come from separately parsed SQL joins over the same source facts. Four manually specified product cases provide an additional sanity check. Each graph result uses at most eight distinct records. The baseline uses the eight highest-scoring character TF-IDF matches, filtered by requested category. The missing-link experiment retains 332 randomly selected records (seed 118) and compares with the complete reference.
+We ask one question per sensor for each of five categories (tools, lines, lots, products, documents). Expected sets come from separately parsed SQL joins over the same source facts. Four manually specified product cases provide an additional sanity check. Each graph result uses at most twelve distinct records. The baseline uses the twelve highest-scoring character TF-IDF matches, filtered by requested category. The missing-link experiment retains 396 randomly selected records (seed 118) and compares with the complete reference.
 
 | Method | Macro precision | Macro recall | Exact set match |
 | --- | ---: | ---: | ---: |
 | Complete graph | 100% | 100% | 100% |
-| TF-IDF top 8 | 28.55% | 37.17% | 22.70% |
-| Graph missing 37 links | 93.42% | 84.54% | 74.34% |
+| TF-IDF top 12 | 21.78% | 30.09% | 19.21% |
+| Graph missing 44 links | 86.84% | 77.68% | 68.42% |
 
-An empty answer scores zero for precision and recall. All reference sets are nonempty. These 304 deterministic checks test consistency on a known schema. They cannot establish accuracy on unseen factory documents. The graph has explicit links while TF-IDF only ranks individual sentences. No embedding or LLM benchmark is implied.
+An empty answer scores zero for precision and recall. All reference sets are nonempty. These 380 deterministic checks test consistency on a known schema. They cannot establish accuracy on unseen factory documents. The graph has explicit links while TF-IDF only ranks individual sentences. No embedding or LLM benchmark is implied.
 
 ## Optional integrations
 
-**Neo4j** — Use a fresh, dedicated demo database. Set NEO4J_URI, NEO4J_USER and NEO4J_PASSWORD in your shell. Run `python graph.py --sync` once before starting the API. Cypher merges demo nodes and edges, then the API follows up to three hops. Sync is additive. Rebuild in a fresh database if links change. The static viewer remains independent of the database.
+**Neo4j** — Use a fresh, dedicated demo database. Set NEO4J_URI, NEO4J_USER and NEO4J_PASSWORD in your shell. Run `python graph.py --sync` once before starting the API. Cypher merges demo nodes and edges, then the API follows up to four hops. Sync is additive. Rebuild in a fresh database if links change. The static viewer remains independent of the database.
 
-**Local LLM** — With Ollama running locally and llama3.2 downloaded, run `python graph.py --ollama`. Set MODEL to change the model. The script compares JSON triples against the controlled parser and prints disagreements for human review. Model output never silently changes the graph.
+**Local question answering** — Run `ollama pull llama3.2` with Ollama running, then start FastAPI as above. Open the local viewer and select Ask local Ollama. The model translates the question into one allowed category. The server validates the sensor, queries the graph, and formats the answer from retrieved records. The public static viewer uses keyword matching. Model responses are simulated in the contract tests. SQL checks measure deterministic retrieval only.
+
+**Local extraction audit** — With Ollama running locally and llama3.2 downloaded, run `python graph.py --ollama`. Set MODEL to change the model. The script compares JSON triples against the controlled parser and prints disagreements for human review. Model output never silently changes the graph.
 
 ## Scope
 

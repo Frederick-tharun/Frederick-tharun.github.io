@@ -4,10 +4,10 @@ from graph import edges, ask
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 gold = {
-    "TS-41": {"Seal A10", "Seal A11", "Valve B20"},
-    "FT-12": {"Valve B20", "Valve B22"},
-    "PT-09": {"Cover C31", "Seal A10", "Seal A11"},
-    "TS-42": {"Valve B20", "Valve B22"},
+    "TS-41": {"Accelerometer A10", "Accelerometer A11", "Gyroscope B20"},
+    "FT-12": {"Gyroscope B20", "Gyroscope B22"},
+    "PT-09": {"Pressure-die C31", "Accelerometer A10", "Accelerometer A11"},
+    "TS-42": {"Gyroscope B20", "Gyroscope B22"},
 }
 import sqlite3, random
 from graph import sensors, paths, ROOT
@@ -29,7 +29,8 @@ def oracle():
         for category, relations in dict(
             machines=["feeds"],
             lines=["feeds serves"],
-            products=["feeds serves produces"],
+            lots=["feeds serves schedules"],
+            products=["feeds serves schedules produces"],
             documents=["requires", "feeds requires"],
         ).items():
             labels = set()
@@ -59,13 +60,14 @@ if __name__ == "__main__":
         rel = {
             "machines": "feeds",
             "lines": "serves",
+            "lots": "schedules",
             "products": "produces",
             "documents": "requires",
         }[category]
         sim = (matrix @ v.transform([q]).T).toarray().ravel()
-        top = sorted(range(len(edges)), key=lambda i: (-sim[i], edges[i]["ref"]))[:8]
+        top = sorted(range(len(edges)), key=lambda i: (-sim[i], edges[i]["ref"]))[:12]
         chains = ask(q)
-        assert len({e["ref"] for p in chains for e in p}) <= 8
+        assert len({e["ref"] for p in chains for e in p}) <= 12
         predictions = [
             {p[-1]["b"] for p in chains},
             {edges[i]["b"] for i in top if edges[i]["r"] == rel},
