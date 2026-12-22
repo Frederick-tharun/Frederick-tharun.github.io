@@ -6,6 +6,8 @@
 
 ## Walkthrough
 
+Choose a scenario and a sensor. Each suggested question runs immediately and displays the linked items above the graph. The four scenarios change the starting view and prompts. They use the same synthetic schedule.
+
 1. Ask `Which wafer batches depend on TS-41?` to find W-1014, W-1015 and W-1016.
 2. Select W-1016 in the reverse lookup. Switch between FT-12, TS-41 and TS-42 to inspect contributing tools.
 3. Choose FT-12, then Products and Gyroscope B20. Both the coater and furnace routes reach the same lot. The product counts once while the evidence preserves both paths.

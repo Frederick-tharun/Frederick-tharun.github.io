@@ -180,6 +180,31 @@
         flex-basis: 100%;
       }
     }
+    .guide {padding:18px;margin-top:16px}
+    .choices {display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+    .choices div {display:grid;gap:6px;flex:1;min-width:0}
+    .choices label,.guide small {color:#45617b}
+    #ideas {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+    #ideas button {text-align:left;line-height:1.4;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #ideas button::after {content:"→";color:#087364;font-size:18px}
+    #ideas button[aria-pressed=true] {background:#e2f6f1;border-color:#099987;color:#07695e}
+    #summary {font-size:15px;line-height:1.55;color:#084f49;overflow-wrap:anywhere}
+    #back {display:flex;flex-wrap:wrap;gap:5px}
+    #back button {padding:8px}
+    #back button.selected {background:#103952;color:white}
+    .guide p {margin:14px 0}
+    @media(max-width:800px){
+      #ideas {grid-template-columns:1fr;gap:6px}
+      #ideas button {padding:8px 11px}
+      .choices {display:grid;grid-template-columns:1fr}
+      .guide {padding:12px}
+      .stats {grid-template-columns:1fr 1fr}
+      .stats button {padding:8px;font-size:14px}
+      .stats b {font-size:20px;margin-right:6px}
+      .stats button:last-child {grid-column:span 2}
+      main {padding-top:18px}
+      #lot {display:block;margin-top:6px}
+    }
   </style>
   <header>
     <div>
@@ -195,12 +220,23 @@
       </div>
       <button id="save">↓ Export evidence</button>
     </div>
-    <p>
-      A temperature sensor is due for replacement. Trace TS-41 through the furnaces to scheduled wafer lots, automotive MEMS products and quality procedures.
-    </p>
+    <section class="panel guide">
+      <div class="choices">
+        <div><label for="scenario">Scenario</label>
+        <select id="scenario">
+          <option value="replace">Sensor replacement</option>
+          <option value="maintain">Equipment maintenance</option>
+          <option value="quality">Quality investigation</option>
+          <option value="inspect">Wafer batch inspection</option>
+        </select></div>
+        <div><label for="sensor">Sensor</label><select id="sensor"></select></div>
+      </div>
+      <p id="context"></p>
+      <small>Choose a question to trace its answer</small>
+      <div id="ideas"></div>
+    </section>
     <form>
-      <select id="sensor" aria-label="Sensor"></select
-      ><input
+      <input
         id="q"
         aria-label="Impact question"
         placeholder="Which wafer batches depend on TS-41?"
@@ -265,6 +301,45 @@
       }
     }
     lot.onchange=()=>{upstream();if(lot.value)$("#back button").click();else reset()};
+    const scenario=$("#scenario");
+    const scenarios={
+      replace:["Before replacing the sensor, check what depends on it and which procedures to review.","all","feeds","requires"],
+      maintain:["Start with connected tools, then check the production lines and scheduled lots that may need coordination.","feeds","serves","schedules"],
+      quality:["Review quality procedures and trace the linked products and lots. These links alone cannot confirm a defect.","requires","produces","schedules"],
+      inspect:["Trace scheduled wafer lots, or use the lot selector below to find upstream sensors.","schedules","produces","serves"]
+    };
+    function guide(){
+      const id=sel.value.split(" ")[1];
+      const questions={
+        all:"What could be affected if we replace "+id+"?",
+        feeds:"Which tools use "+id+"?",
+        serves:"Which production lines depend on "+id+"?",
+        schedules:"Which wafer batches are linked to "+id+"?",
+        produces:"Which products depend on "+id+"?",
+        requires:"Which procedures should I review for "+id+"?"
+      };
+      const [context,...options]=scenarios[scenario.value];
+      $("#context").textContent=context;
+      $("#q").placeholder="Or ask another question about "+id;
+      const ideas=$("#ideas");
+      if(ideas.dataset.key!==scenario.value+id){
+        ideas.dataset.key=scenario.value+id;
+        ideas.replaceChildren();
+        for(const key of options){
+          const btn=document.createElement("button");
+          btn.textContent=questions[key];
+          btn.dataset.kind=key;
+          btn.onclick=()=>{$("#q").value=questions[key];$("form").requestSubmit();if(innerWidth<801)$("#summary").scrollIntoView({block:"center"})};
+          ideas.append(btn);
+        }
+      }
+      for(const btn of ideas.children)btn.setAttribute("aria-pressed",String(btn.dataset.kind===filter));
+      for(const btn of $("#back").children)btn.classList.toggle("selected",btn.textContent===sel.value);
+    }
+    function startScenario(){
+      filter=scenarios[scenario.value][1];focus="";$("#q").value="";draw();
+    }
+    scenario.onchange=startScenario;
     function draw() {
       if(focus!==lot.value){lot.value="";upstream()}
       $("#summary").textContent="";
@@ -272,6 +347,11 @@
       const all = data[sel.value],
         root = sel.value;
       paths = all.filter((p) => filter === "all" || p.at(-1).r === filter);
+      guide();
+      const names=[...new Set(paths.map(p=>p.at(-1).b))];
+      $("#summary").textContent=focus ? sel.value+" → "+focus+" · See the highlighted path and source records below." :
+        filter==="all" ? sel.value+" links to "+names.length+" distinct items for review. Choose a category to narrow the graph." :
+        kinds[filter]+" linked to "+sel.value.split(" ")[1]+" — "+names.join(", ")+".";
       $(".stats").innerHTML = Object.entries(kinds)
         .map(
           ([k, v]) =>
@@ -292,7 +372,7 @@
         .forEach(
           (b) =>
             (b.onclick = () => {
-              filter = filter === b.dataset.k ? "all" : b.dataset.k;
+              $("#q").value="";filter = filter === b.dataset.k ? "all" : b.dataset.k;
               focus = "";
               draw();
             }),
@@ -421,7 +501,7 @@
       $("#msg").textContent = "";
       draw();
     }
-    sel.onchange = reset;
+    sel.onchange = startScenario;
     $("#reset").onclick = reset;
     $("form").onsubmit = async (e) => {
       e.preventDefault();
