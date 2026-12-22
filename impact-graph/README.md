@@ -33,13 +33,15 @@ flowchart TD
 
 **Try a case with two paths.** Choose **FT-12 → Products → Gyroscope B20**. Both Furnace M2 and Coater F1 serve Line South. The viewer counts B20 once and keeps both paths for the reviewer. **Export evidence** downloads the full selected category as JSON.
 
-The schedule identifies **candidates for review**. Establishing actual exposure requires timestamped tool logs and an approved change window. A connection alone cannot establish a defect or justify a lot release.
+Open **Check a maintenance window**. On 12 October 2026 from 09:00 to 10:00 UTC, two of the three scheduled lots have matching tool runs. R02 places W-1015 on M1 and R03 places W-1016 on M2. W-1014's M1 run ends at exactly 09:00, so it falls outside the window. Change the start to 08:45 and all three appear.
+
+The [simulated log](data/events.csv) includes 13 rows. Seven pass validation. Expand **Log validation** to inspect the six flagged rows, including conflicting IDs, a repeated run and an impossible time interval. Missing coverage leaves exposure unknown. A matching run cannot establish a defect or justify a release. The evidence export covers the selected graph paths. The window only filters the log panel.
 
 ## What happens when a record is missing?
 
 Remove just `LAY-01`, the link between Furnace M1 and Line North, and repeat the TS-41 query. **The review list drops from three lots to one.** W-1014 and W-1015 disappear even though their schedule entries still exist.
 
-That failure matters because an incomplete list can look convincing. Before using this approach in a factory, I would flag equipment with missing line assignments and validate the results against completed change reviews.
+That failure matters because an incomplete list can look convincing. The [input audit](evidence.py) now blocks a rebuild if a linked tool has no line, a linked line has no scheduled lots, or a scheduled lot lacks its product. It also checks duplicate references and conflicting product assignments. The experiment below deliberately removes links after validation. Redundant paths can hide missing facts, so passing validation cannot establish completeness.
 
 ### Reproducible evaluation
 
@@ -75,7 +77,7 @@ The complete graph agrees with SQL on the same synthetic facts. The missing-link
 | Neo4j, optional | Runs dependency queries in Cypher over up to four hops. |
 | Ollama, optional | Maps a question to a supported category. The graph supplies the answer and source records. |
 
-The public demo uses browser traversal and keyword matching. Unknown categories display the full downstream view. Use the lot selector for reverse lookup. The demo does not interpret arbitrary engineering documents or operate equipment.
+The public demo and API share a restricted question grammar. Try `TS-41 lots` or `Which tools use TS-41?`. A second ID, negation, time qualifier or unsupported request triggers a refusal. The viewer hides stale answers and disables export until a valid selection. Use the lot selector for reverse lookup. The demo does not interpret arbitrary engineering documents or operate equipment.
 
 ## Run locally
 
@@ -95,10 +97,28 @@ Open [the viewer](http://127.0.0.1:8000/) or [interactive API docs](http://127.0
 
 To regenerate the synthetic data, run `python generate.py` followed by `python graph.py`. Rebuild the viewer after changing [template.html](template.html) or the data. Keep the development API local.
 
+## Reproduce the engineering checks
+
+| Check | Command | Verified scope |
+| --- | --- | --- |
+| Log reconciliation | `python evidence.py` | Synthetic tool, schedule and time consistency |
+| PDF review | `python evidence.py review.pdf` | Trusted text PDFs with one controlled record per line, such as `BOM-21\|Sensor TS-41 feeds Furnace M1.` |
+| Traversal | `python benchmark.py` | Same evidence paths with a full scan and an adjacency index |
+| Browser | `python browser_check.py` | Chromium at 390 and 1280 pixels after `pip install playwright` and `python -m playwright install chromium` |
+| Container | `docker build -t impact-graph .` then `docker run --rm -p 127.0.0.1:8000:8000 impact-graph` | Standalone viewer and API. Run optional integrations on the host separately. |
+
+The PDF command returns page numbers and flags each line as a match, conflict, new claim or unparsed text. Compare new claims with source records before editing the dataset. Scans require separate OCR. No PDF changes the graph automatically.
+
+On one Python 3.12 cloud run with 100,000 edges, index construction took 115 ms. Median TS-41 traversal took 33.35 ms by scanning and 0.0055 ms with the index. The test adds disconnected edges and holds the reachable graph fixed. It measures lookup cost only. Dense paths, concurrent users and database latency need separate tests.
+
 ## Optional integrations
 
-**Neo4j** — Use a fresh, dedicated demo database. Set NEO4J_URI, NEO4J_USER and NEO4J_PASSWORD in your shell. Run `python graph.py --sync` once before starting the API. Cypher merges demo nodes and edges, then the API follows up to four hops. Sync is additive. Rebuild in a fresh database if links change. The static viewer remains independent of the database.
+**Neo4j** — Use a dedicated demo database. Set NEO4J_URI, NEO4J_USER and NEO4J_PASSWORD. Both `python graph.py --sync` and `python integration.py --neo4j` replace the synthetic-v2 ImpactFabV2 nodes and delete their attached relationships in one transaction. Keep unrelated records separate. The integration check compared every path by source ID for 76 sensors against Neo4j Community 5.26.0. All matched. Cypher supports four hops in the current schema.
 
-**Local question answering** — Run `ollama pull llama3.2` with Ollama running, then start FastAPI as above. Open the local viewer and select Ask local Ollama. The model translates the question into one allowed category. The server validates the sensor, queries the graph, and formats the answer from retrieved records. The public static viewer uses keyword matching. Model responses are simulated in the contract tests. SQL checks measure deterministic retrieval only.
+**Ollama** — Start Ollama locally, run `ollama pull qwen2.5:0.5b` and `python integration.py --ollama`. In the local viewer, enter a supported question and choose **Ask local Ollama**. The model independently classifies the request. The API requires agreement with the grammar before retrieving evidence. The final prompt passed five TS-41 category smoke tests with Ollama 0.6.8. Earlier prompts misclassified questions. These five examples do not measure general language understanding. The public site runs without a model.
 
-**Local extraction audit** — With Ollama running locally and llama3.2 downloaded, run `python graph.py --ollama`. Set MODEL to change the model. The script compares JSON triples against the controlled parser and prints disagreements for human review. Model output never silently changes the graph.
+For an experimental comparison of model-generated triples with the parser, run `python graph.py --ollama`. Set MODEL to change models. Review disagreements manually.
+
+## What remains unvalidated
+
+The next useful test is a blinded review of completed, anonymized change tickets with a quality engineer. Freeze expected lots and supporting documents before running queries. Record missed lots, unnecessary reviews, abstentions and time per ticket against the current workflow. No factory accuracy or time savings are claimed.

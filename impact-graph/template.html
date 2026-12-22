@@ -245,6 +245,14 @@
     <div class="bar" style="margin:15px 0"><div><label for="lot">Find upstream sensors by lot </label><select id="lot"></select></div><div id="back"></div></div>
     <div id="summary" aria-live="polite"></div>
     <div id="msg" role="alert"></div>
+    <details class="panel guide" id="history">
+      <summary style="cursor:pointer;font-weight:650">Check a maintenance window · simulated logs</summary>
+      <p>12 October 2026 · UTC · Compare the selected sensor with recorded tool runs. The dependency map below always shows the full schedule.</p>
+      <div class="choices"><div><label for="start">From</label><input type="time" id="start" value="09:00"></div>
+      <div><label for="end">Until</label><input type="time" id="end" value="10:00"></div></div>
+      <p id="result" aria-live="polite"></p>
+      <details><summary id="issueCount"></summary><ul id="issues"></ul></details>
+    </details>
     <div class="stats"></div>
     <section class="panel">
       <div class="bar">
@@ -264,9 +272,14 @@
   </main>
   <script>
     const links = /*DATA*/ null,
-    data = {};
+    rules=/*RULES*/ null, audit=/*AUDIT*/ null,
+    data = {}, adjacency=new Map();
+    for(const edge of links){
+      if(!adjacency.has(edge.a))adjacency.set(edge.a,[]);
+      adjacency.get(edge.a).push(edge);
+    }
     function trace(node,seen=[],chain=[]) {
-      return links.filter(e=>e.a===node&&!seen.includes(e.b)).flatMap(e=>{
+      return (adjacency.get(node)||[]).filter(e=>!seen.includes(e.b)).flatMap(e=>{
         const next=[...chain,e];
         return [next,...trace(e.b,[...seen,e.b],next)];
       });
@@ -340,7 +353,36 @@
       filter=scenarios[scenario.value][1];focus="";$("#q").value="";draw();
     }
     scenario.onchange=startScenario;
+    let revision=0;
+    function windowResults(){
+      const start=$("#start").value,end=$("#end").value;
+      const events=audit.events.filter(e=>e.sensors.includes(sel.value));
+      const hits=events.filter(e=>Date.parse(e.start)<Date.parse("2026-10-12T"+end+"Z")&&Date.parse(e.end)>Date.parse("2026-10-12T"+start+"Z"));
+      $("#result").textContent= !start||!end||start>=end?"Choose a valid start and a later end." :
+        !events.length?"No verified run data for this sensor in the sample. Exposure is unknown." :
+        !hits.length?"No matching runs in the accepted sample. Coverage is incomplete." :
+        sel.value+" · "+hits.length+" overlapping runs in the partial log";
+      if(start&&end&&start<end)for(const e of hits){
+        const row=document.createElement("div");
+        row.textContent=e.id+" · "+e.lot+" · "+e.tool+" · "+e.start.slice(11,16)+"–"+e.end.slice(11,16);
+        $("#result").append(row);
+      }
+    }
+    $("#issueCount").textContent="Log validation · "+audit.events.length+" accepted, "+audit.issues.length+" flagged";
+    for(const issue of audit.issues){const li=document.createElement("li");li.textContent=issue;$("#issues").append(li)}
+    $("#start").oninput=$("#end").oninput=windowResults;
+    function rejected(message){
+      revision++;
+      $("#summary").textContent="";
+      $("#msg").textContent=message;
+      for(const node of document.querySelectorAll(".stats,section.panel:not(.guide),#history"))node.style.display="none";
+      $("#save").disabled=true;
+    }
     function draw() {
+      revision++;
+      for(const node of document.querySelectorAll(".stats,section.panel:not(.guide),#history"))node.style.display="";
+      $("#save").disabled=false;
+      windowResults();
       if(focus!==lot.value){lot.value="";upstream()}
       $("#summary").textContent="";
       $("#msg").textContent="";
@@ -507,50 +549,37 @@
       e.preventDefault();
       let q = $("#q").value.trim().toLowerCase();
       if (!q) return reset();
-      let matches = Object.keys(data).filter((s) =>
-        q.match(/[\w-]+/g)?.includes(s.split(" ")[1].toLowerCase()),
-      );
-      let keys = [
-        "machines?|tools?|equipment",
-        "lines?",
-        "lots?|batch(?:es)?","products?|devices?",
-        "documents?|procedures?|manuals?|sops?",
-      ]
-        .map((w, i) =>
-          new RegExp("\\b(" + w + ")\\b").test(q)
-            ? Object.keys(kinds)[i]
-            : null,
-        )
-        .filter(Boolean);
-      if (matches.length !== 1 || keys.length > 1) {
-        $("#msg").textContent =
-          "Use one listed sensor ID and one category, or ask for all impacts. Previous view retained.";
-        return;
-      }
-      sel.value = matches[0];
-      filter = keys[0] || "all";
+      q=q.replace(/\s+/g," ").replace(/\?$/,"").trim();
+      const ids=q.match(/[a-z]{2}-[0-9]+/g)||[];
+      if(ids.length!==1||!data["Sensor "+ids[0].toUpperCase()])return rejected("Use exactly one sensor ID from the list.");
+      const kind=Object.keys(rules).find(k=>new RegExp("^(?:"+rules[k]+")$").test(q.replace(ids[0],"@")));
+      if(!kind)return rejected("Unsupported question. Choose a suggestion above, then use the maintenance window to check recorded runs.");
+      sel.value="Sensor "+ids[0].toUpperCase();
+      filter=kind;
       focus = "";
       $("#msg").textContent = "";
       draw();
     };
+    $("#q").oninput=()=>{if($("#ai")?.disabled){revision++;$("#msg").textContent=""}};
     if($("#ai"))$("#ai").onclick=async()=>{
       const question=$("#q").value.trim();
-      if(!question){$("#msg").textContent="Enter a question with one sensor ID.";return}
-      $("#ai").disabled=true;
+      if(!question)return rejected("Enter a question with one sensor ID.");
+      const pending=++revision;$("#ai").disabled=true;
       $("#msg").textContent="Interpreting with local Ollama…";
       try{
         const res=await fetch("/api/interpret",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
         const result=await res.json();
-        if(!res.ok)throw Error(typeof result.detail==="string"?result.detail:"Check question length.");
+        if(pending!==revision)return; if(!res.ok)throw Error(typeof result.detail==="string"?result.detail:"Check question length.");
         sel.value=result.sensor;filter=result.kind;focus="";draw();
+        if(JSON.stringify(result.paths.map(p=>p.map(e=>e.ref).join("/")).sort())!==JSON.stringify(paths.map(p=>p.map(e=>e.ref).join("/")).sort()))return rejected("Database and viewer disagree. Rebuild the viewer and sync the graph.");
         $("#summary").textContent=result.answer;
-      }catch(error){$("#msg").textContent=error.message}
+      }catch(error){if(pending===revision)rejected(error.message)}
       finally{$("#ai").disabled=false}
     };
     $("#save").onclick = () => {
       let a = document.createElement("a");
       a.href = URL.createObjectURL(
-        new Blob([JSON.stringify(paths, null, 2)], {
+        new Blob([JSON.stringify(focus ? paths.filter(p=>p.at(-1).b===focus) : paths, null, 2)], {
           type: "application/json",
         }),
       );

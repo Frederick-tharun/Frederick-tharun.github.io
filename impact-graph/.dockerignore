@@ -1,0 +1,6 @@
+*
+!*.py
+!template.html
+!requirements.txt
+!data/
+!docs/

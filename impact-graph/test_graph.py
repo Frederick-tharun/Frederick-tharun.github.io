@@ -91,7 +91,7 @@ class TestGraph(unittest.TestCase):
 
         with patch("app.urlopen") as model:
             model.return_value = io.BytesIO(
-                json.dumps({"response": '{"intent":"schedules"}'}).encode()
+                json.dumps({"response": '{"intent":"lots"}'}).encode()
             )
             result = request().json()
             self.assertIn("Lot W-1014", result["answer"])

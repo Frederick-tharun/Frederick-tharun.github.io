@@ -1,0 +1,24 @@
+name: Impact Graph checks
+on:
+  push:
+    branches: [impact-graph]
+  pull_request:
+    branches: [impact-graph]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: impact-graph
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python graph.py && git diff --exit-code docs/index.html
+      - run: python -m unittest && python evaluate.py && python browser_check.py
+      - run: docker build -t impact-graph .

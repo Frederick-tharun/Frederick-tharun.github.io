@@ -1,5 +1,11 @@
+import json
+import os
+from urllib.request import Request, urlopen
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+
 from graph import ROOT, ask, sensors
 
 app = FastAPI(title="Impact Graph", docs_url="/api/docs")
@@ -30,11 +36,6 @@ def answer(q: str):
     return {"review": sorted({p[-1]["b"] for p in result}), "paths": result}
 
 
-from urllib.request import Request, urlopen
-import json, os
-from pydantic import BaseModel, Field
-
-
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=400)
 
@@ -42,24 +43,24 @@ class Question(BaseModel):
 @app.post("/api/interpret")
 def interpret(body: Question):
     """Ollama selects an intent only. Retrieve every fact from validated paths."""
-    from graph import report
-    import re
+    from graph import parse, report
 
-    ids = re.findall(r"\b[a-z]{2}-\d+\b", body.question.lower())
-    if len(set(ids)) != 1 or "Sensor " + ids[0].upper() not in sensors:
-        raise HTTPException(422, "Include a single known sensor ID.")
-    sensor = "Sensor " + ids[0].upper()
-    kinds = [
-        "feeds",
-        "serves",
-        "schedules",
-        "produces",
-        "requires",
-        "all",
-        "unsupported",
-    ]
+    try:
+        sensor, expected = parse(body.question)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    categories = {
+        "tools": "feeds",
+        "lines": "serves",
+        "lots": "schedules",
+        "products": "produces",
+        "documents": "requires",
+        "all": "all",
+        "unsupported": "unsupported",
+    }
+    kinds = list(categories)
     payload = dict(
-        model=os.getenv("MODEL", "llama3.2"),
+        model=os.getenv("MODEL", "qwen2.5:0.5b"),
         stream=False,
         options={"temperature": 0},
         format={
@@ -67,8 +68,10 @@ def interpret(body: Question):
             "properties": {"intent": {"type": "string", "enum": kinds}},
             "required": ["intent"],
         },
-        prompt="Classify the requested downstream entity. feeds = machines, serves = production lines, schedules = wafer lots or batches, produces = MEMS products, requires = quality documents, all = overall change impact, unsupported = unrelated or unsafe decisions. Question: "
-        + body.question,
+        raw=True,
+        prompt='Extract category as JSON.\nWhich tools use PT-09?\n{"intent":"tools"}\nWhich lots use FT-12?\n{"intent":"lots"}\nWhich documents use PT-09?\n{"intent":"documents"}\nWhich lines use PT-09?\n{"intent":"lines"}\nWhich products use FT-12?\n{"intent":"products"}\nWhat depends on PT-09?\n{"intent":"all"}\n'
+        + body.question.strip()
+        + "\n",
     )
     try:
         req = Request(
@@ -82,8 +85,11 @@ def interpret(body: Question):
         raise HTTPException(
             503, "Local Ollama unavailable or returned invalid JSON. Check your model."
         ) from exc
-    if intent not in kinds[:-1]:
-        raise HTTPException(422, "Ask about dependencies of a sensor.")
+    intent = categories.get(intent) if isinstance(intent, str) else None
+    if intent != expected:
+        raise HTTPException(
+            422, "Model disagreed with the question category. Use the standard search."
+        )
     found = report(sensor, intent, bool(os.getenv("NEO4J_URI")))
     names = sorted({p[-1]["b"] for p in found})
     return dict(
