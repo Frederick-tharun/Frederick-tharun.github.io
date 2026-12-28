@@ -362,7 +362,7 @@
     },
     {
       "id": "paperpilot",
-      "title": "PaperPilot: research assistant with cited answers",
+      "title": "PaperPilot: adaptive evidence-driven research assistant",
       "period": "Oct 2026",
       "date": "2026-10",
       "categories": [
@@ -370,7 +370,7 @@
       ],
       "featured": true,
       "status": "Completed",
-      "summary": "A retrieval-augmented generation (RAG) assistant that finds papers on any topic, indexes them, and answers questions citing the exact paper and page.",
+      "summary": "An agentic research and RAG prototype that discovers open-access papers across academic APIs, recovers from source and PDF failures, indexes evidence and returns page-referenced answers.",
       "metrics": [
         {
           "value": "47% → 68%",
@@ -381,13 +381,14 @@
           "label": "Mean reciprocal rank"
         },
         {
-          "value": "100%",
-          "label": "Out-of-scope questions refused"
+          "value": "3/3",
+          "label": "Simulated research workflows passed"
         }
       ],
       "tags": [
         "Python",
         "RAG",
+        "Adaptive workflows",
         "ChromaDB",
         "FastAPI",
         "Streamlit",
@@ -396,19 +397,21 @@
         "Ollama"
       ],
       "github": "https://github.com/Frederick-tharun/PaperPilot",
-      "problem": "Researchers need answers they can check. General chatbots answer confidently without showing where the answer came from.",
+      "problem": "Researchers must switch between academic databases, remove duplication, locate open-access PDFs and verify generated answers against page-level evidence.",
       "approach": [
         "Pulls papers from arXiv, Semantic Scholar and OpenAlex and indexes them in ChromaDB with page-aware chunking.",
+        "Bounded adaptive controller: per-run circuit breaker, keyword recovery for empty searches and ranked PDF replacement with visible decision logs.",
         "Two-stage retrieval: vector search first, then cross-encoder re-ranking.",
-        "Refuses to answer when the evidence isn't in the indexed papers.",
+        "Refuses when retrieval or citation validation fails; citation identity does not guarantee factual entailment.",
         "Served as a FastAPI REST API and a Streamlit app, containerised with Docker. The LLM backend switches between the Claude API and a local Llama 3.1 via Ollama.",
         "Evaluation harness for Recall@k, MRR and citation accuracy, plus an offline pytest suite."
       ],
       "results": [
-        "Re-ranking raised Recall@1 from 47% to 68% and MRR from 0.58 to 0.73.",
-        "Refused 100% of out-of-scope questions instead of making up an answer."
+        "Re-ranking raised Recall@1 from 47% to 68% and MRR from 0.58 to 0.73 on the 19-question benchmark.",
+        "3/3 controlled workflows passed: discovery and page citation, source/PDF failure recovery, and sparse evidence recovery plus missing-topic refusal.",
+        "Offline simulated scenarios, not external user feedback or production validation."
       ],
-      "coverTitle": "Answers from research papers, with the exact paper and page cited",
+      "coverTitle": "Discover, recover and cite research evidence",
       "image": ""
     },
     {
