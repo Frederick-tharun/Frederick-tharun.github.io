@@ -78,3 +78,15 @@ python3 -m http.server 8000
 ```
 
 Opening `index.html` straight from the file system won't load the JSON; use the local server.
+
+
+## Automated checks
+
+GitHub Actions runs content integrity and Chromium smoke tests on pushes and pull requests. The checks verify project data, local images and CV, route navigation, project detail pages, figure zoom, theme persistence, mobile navigation and malformed URL recovery. They run against a local copy and do not deploy the site or contact external services.
+
+```bash
+python tests/test_integrity.py -v
+python -m pip install playwright==1.51.0
+python -m playwright install chromium
+python tests/test_browser.py -v
+```

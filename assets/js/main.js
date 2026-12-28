@@ -392,7 +392,8 @@
 
   function route() {
     if (!D) return;
-    const h = decodeURIComponent(location.hash.slice(1));
+    let h;
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ''; }
     if (h === 'app') { app.focus(); return; }
     let name = VIEWS[h] ? h : 'home', html, title;
     if (h.startsWith('project-')) {
